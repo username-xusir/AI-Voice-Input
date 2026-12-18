@@ -15,6 +15,10 @@ log = logging.getLogger("voxa.recorder")
 
 TARGET_RATE = 16000
 TEST_WAV = os.environ.get("VOICEIN_TEST_WAV")
+MIN_SPEECH_RMS = 0.0022   # absolute floor for speech detection
+NOISE_RATIO = 1.6         # speech must stand this far above the room floor
+NOISE_CAP = 0.02          # adaptive noise floor never rises above this
+LEVEL_SCALE = 20.0        # waveform visual gain (quiet speech stays visible)
 
 
 class Recorder:
@@ -24,6 +28,10 @@ class Recorder:
         self._chunks: list[np.ndarray] = []
         self._lock = threading.Lock()
         self._level = 0.0
+        self._rms = 0.0
+        self._noise: float | None = None
+        self._speaking = False
+        self._saw_audio = False
         self._samplerate = TARGET_RATE
         self._paused = False
         self._test_audio: np.ndarray | None = None
@@ -50,6 +58,18 @@ class Recorder:
         return self._level
 
     @property
+    def speaking(self) -> bool:
+        """True while the input stands above the adaptive room-noise floor."""
+        if self._paused:
+            return False
+        if self._test_audio is not None:
+            return False
+        if not self._saw_audio:
+            # No live blocks yet (e.g. tests driving _level directly).
+            return self._level >= 0.08
+        return self._speaking
+
+    @property
     def duration(self) -> float:
         if self._test_audio is not None:
             return min(
@@ -67,6 +87,10 @@ class Recorder:
         self._paused = False
         self._chunks = []
         self._level = 0.0
+        self._rms = 0.0
+        self._noise = None
+        self._speaking = False
+        self._saw_audio = False
 
         if TEST_WAV:
             with wave.open(TEST_WAV, "rb") as f:
@@ -171,6 +195,10 @@ class Recorder:
         with self._lock:
             self._chunks = []
         self._level = 0.0
+        self._rms = 0.0
+        self._noise = None
+        self._speaking = False
+        self._saw_audio = False
         self._paused = False
 
     # ---- internals ------------------------------------------------------
@@ -184,7 +212,20 @@ class Recorder:
         rms = float(np.sqrt(np.mean(data * data))) if len(data) else 0.0
         with self._lock:
             self._chunks.append(data)
-            self._level = 0.75 * self._level + 0.25 * min(1.0, rms * 14.0)
+            self._saw_audio = True
+            # Track the room noise floor: fall quickly, rise slowly.  Speech
+            # counts as any level standing clearly above that floor, so quiet
+            # voices still trigger auto-stop while steady room noise does not.
+            self._rms = 0.75 * self._rms + 0.25 * rms
+            if self._noise is None:
+                self._noise = min(rms, 0.01)
+            elif rms < self._noise:
+                self._noise = 0.8 * self._noise + 0.2 * rms
+            else:
+                self._noise = min(NOISE_CAP, 0.999 * self._noise + 0.001 * rms)
+            threshold = max(MIN_SPEECH_RMS, self._noise * NOISE_RATIO)
+            self._speaking = self._rms >= threshold
+            self._level = 0.75 * self._level + 0.25 * min(1.0, rms * LEVEL_SCALE)
 
     def _resolve_device(self) -> dict:
         try:

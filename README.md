@@ -18,6 +18,7 @@ Voxa 是 Windows 10/11 的本地语音输入浮窗。它接管 **Win+H**：按�
 - **麦克风声波**：录音时圆形按钮变成跟随实际音量的动态声波；停止后恢复麦克风图标。
 - **主题**：默认青色；浅色是独立的白/灰配色，深色是独立的炭黑配色，按钮、开关、图标都随主题整套切换，不混用青色。
 - **自动标点**：可开关。开：保留 Whisper 的逗号/句号；关：去掉标点。
+- **自动放大音量**：小声说话时自动把语音提到正常录音电平（最多 +30 dB），并跳过纯环境噪声，避免把底噪放大成幻觉；静音自动结束也改为跟随环境噪声底。
 - **计算设备**：设置里可选 CPU / GPU；切换后自动重载模型，失败自动保留原设备。
 - **检查更新**：详细设置页或托盘菜单可读取 GitHub Releases 最新版本；只打开下载页，不自动下载安装。
 - **两类设置**：浮窗上的“设置”打开快速设置；桌面 Voxa 图标、托盘左键/双击、托盘“详细设置”、再次启动打开详细设置，且不会弹出语音浮窗。
@@ -38,9 +39,9 @@ Voxa 是 Windows 10/11 的本地语音输入浮窗。它接管 **Win+H**：按�
 
 ## 安装包（推荐）
 
-从 [GitHub Releases](https://github.com/username-xusir/AI-Voice-Input/releases) 下载 `Voxa-Setup-0.7.6.exe`。
+从 [GitHub Releases](https://github.com/username-xusir/AI-Voice-Input/releases) 下载 `Voxa-Setup-0.7.7.exe`。
 
-SHA256：`d328684c94f732ab871fdab622c1ff5eb73dea173261441b8210ccc6a1c34f71`
+SHA256：`653802ec33308440234997579509586c80db2b21907c7701d65fa39cbac73371`
 
 安装特性：
 
@@ -51,7 +52,7 @@ SHA256：`d328684c94f732ab871fdab622c1ff5eb73dea173261441b8210ccc6a1c34f71`
 - 默认开机自启动，后台静默运行，只留托盘。
 - 卸载：Windows 设置 → 应用 → **Voxa**，或开始菜单“卸载 Voxa”。
 
-安装包不放进 git：在 GitHub Releases 上传 `Voxa-Setup-0.7.6.exe`、`SHA256SUMS.txt` 和 `RELEASE_NOTES.md`。
+安装包不放进 git：在 GitHub Releases 上传 `Voxa-Setup-0.7.7.exe`、`SHA256SUMS.txt` 和 `RELEASE_NOTES.md`。
 
 ## 源码安装 / 启动
 
@@ -73,6 +74,7 @@ setup.bat
 | 自动标点 | 开：保留识别出的标点；关：去掉标点 |
 | 实时预览 | 边说边把预览文字输入当前输入框 |
 | 自动上屏 | 结束后用最终结果校正预览文字；关闭则只复制最终文字到剪贴板 |
+| 自动放大音量 | 小声说话自动放大后再识别，默认开启 |
 | 最终模型 | `最小`：Tiny，最快；`均衡`：Small，默认；`最大`：large-v3-turbo，最准但最慢。未安装 large 时“最大”不可用 |
 | 计算设备 | `CPU` 或 `GPU`；切换会重新加载模型 |
 | 识别语言 | 中文 / EN / 自动 |
@@ -81,7 +83,7 @@ setup.bat
 | 主题 | 青色（原配色）/ 浅色（白灰）/ 深色（炭黑） |
 | 开机自启动 | 写入 HKCU Run，无管理员权限 |
 
-设置会自动保存到 `config.json`，不需要“保存”按钮。设置页顶部应显示 `详细设置 · 本地语音输入 · v0.7.6`；如果看到 166×244 的旧小卡片，说明打开的是旧版 VoiceIn。
+设置会自动保存到 `config.json`，不需要“保存”按钮。设置页顶部应显示 `详细设置 · 本地语音输入 · v0.7.7`；如果看到 166×244 的旧小卡片，说明打开的是旧版 VoiceIn。
 
 ## 常用配置字段
 
@@ -90,6 +92,7 @@ setup.bat
 | `hotkey` | `win+h`（默认，接管系统语音输入）；`ctrl+h` 可避开系统 |
 | `ov_device` | `CPU`（默认）或 `GPU` |
 | `auto_punctuation` | 自动标点，默认 `true` |
+| `auto_gain` | 自动放大音量（安静语音增强），默认 `true` |
 | `theme` | `teal` / `light` / `dark` |
 | `auto_stop` | 停止说话后是否自动结束，默认 `true` |
 | `auto_stop_silence_ms` | 静音多久自动结束，默认 `1800` 毫秒 |
@@ -161,6 +164,7 @@ faster-whisper 模型仅作为回退，不再参与默认推理。
 ```text
 app/
   main.py      入口、状态机、托盘、热键、模型热切换
+  autogain.py  安静语音自动增益（跳过纯环境噪声）
   ui.py        浮窗、声波麦克风、快速/详细设置、三套主题、托盘
   hotkey.py    Win+H / Ctrl+H 低级键盘钩子
   recorder.py  麦克风录音、暂停/继续、实时快照

@@ -162,7 +162,7 @@ PALETTES = {
 
 THEME = dict(PALETTES["teal"])
 THEME_NAME = "teal"
-VOXA_VERSION = "0.7.6"
+VOXA_VERSION = "0.7.7"
 
 MARGIN = 4
 PILL_MARGIN_X = 6
@@ -171,7 +171,7 @@ PILL_MARGIN_BOTTOM = 9
 PILL_W = 217
 PILL_H = 33
 CARD_W = 342
-CARD_H = 596
+CARD_H = 640
 
 
 def set_theme(name: str) -> str:
@@ -697,6 +697,7 @@ class SettingsPanel(QWidget):
     model_tier_selected = Signal(str)
     language_selected = Signal(str)
     auto_punctuation_toggled = Signal(bool)
+    auto_gain_toggled = Signal(bool)
     auto_stop_toggled = Signal(bool)
     silence_changed = Signal(int)
     device_selected = Signal(str)
@@ -758,6 +759,10 @@ class SettingsPanel(QWidget):
         self.auto_switch = Switch(self)
         self.auto_switch.toggled.connect(self.auto_paste_toggled.emit)
         root.addWidget(self._row("自动上屏", "结束后用最终结果校正文字", self.auto_switch))
+
+        self.auto_gain_switch = Switch(self)
+        self.auto_gain_switch.toggled.connect(self.auto_gain_toggled.emit)
+        root.addWidget(self._row("自动放大音量", "小声说话也能正常识别", self.auto_gain_switch))
 
         root.addWidget(self._separator())
         root.addWidget(self._section("识别"))
@@ -994,11 +999,13 @@ class SettingsPanel(QWidget):
         silence_ms: int = 1800,
         device: str = "CPU",
         autostart: bool = True,
+        auto_gain: bool = True,
     ) -> None:
         for switch, value in (
             (self.live_switch, live_preview),
             (self.auto_switch, auto_paste),
             (self.auto_punct_switch, auto_punctuation),
+            (self.auto_gain_switch, auto_gain),
             (self.auto_stop_switch, auto_stop),
             (self.autostart_switch, autostart),
         ):

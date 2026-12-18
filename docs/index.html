@@ -475,7 +475,7 @@
     </div>
 
     <div class="wrap stats">
-      <div class="stat reveal"><b>0.8–1.5s</b><span>实时预览刷新（base int4）</span></div>
+      <div class="stat reveal"><b>0.8–1.5s</b><span>实时预览刷新（tiny int4）</span></div>
       <div class="stat reveal delay-1"><b>3–5s</b><span>默认最终校正（small int4）</span></div>
       <div class="stat reveal delay-2"><b>0 bytes</b><span>音频离开本机的数据量</span></div>
     </div>
@@ -502,7 +502,7 @@
         <article class="card feature reveal delay-2">
           <div class="ico">◷</div>
           <h3>静音自动结束</h3>
-          <p>停止说话约 1.8 秒后自动收尾、最终校正并上屏。浮窗保持打开，点 × 或 Esc 才关闭。</p>
+          <p>停止说话约 1.8 秒后自动收尾、最终校正并上屏；安静语音自动放大音量，小声说也能识别。浮窗保持打开，点 × 或 Esc 才关闭。</p>
         </article>
         <article class="card feature reveal">
           <div class="ico">Aa</div>
@@ -540,7 +540,7 @@
         <article class="card step reveal delay-1">
           <div class="num">02 / CAPTURE</div>
           <h3>采集与判音</h3>
-          <p><code>sounddevice</code> 打开 16 kHz 单声道；RMS 能量门限 + Silero VAD 先挡住静音和环境噪声。</p>
+          <p><code>sounddevice</code> 打开 16 kHz 单声道；自适应噪声底 + 自动增益 + Silero VAD 先挡住静音和环境噪声，再把小声语音提到正常电平。</p>
         </article>
         <article class="card step reveal delay-2">
           <div class="num">03 / PREVIEW</div>
@@ -634,7 +634,7 @@
               <tr><td>延迟</td><td>预览约 0.8–1.5 s；受本机算力影响</td><td>受网络 RTT 与排队影响；网络好时也很快</td></tr>
               <tr><td>费用</td><td class="yes">无订阅 / 无按量计费</td><td>订阅或 API 计费</td></tr>
               <tr><td>账号</td><td class="yes">不需要</td><td>通常需要</td></tr>
-              <tr><td>模型选择</td><td class="yes">base / small / large 本地可切，高精度本地运行</td><td>受套餐与服务版本限制</td></tr>
+              <tr><td>模型选择</td><td class="yes">Tiny / Small / Large Turbo 本地可切，高精度本地运行</td><td>受套餐与服务版本限制</td></tr>
               <tr><td>运行方式</td><td class="yes">本机 CPU 即可，无需云端算力</td><td>依赖云端资源</td></tr>
               <tr><td>可定制</td><td class="yes">换模型、改代码、调热键</td><td>受服务接口限制</td></tr>
               <tr><td>部署</td><td class="yes">每台可独立运行，也可私有化分发</td><td>依赖账号体系</td></tr>
@@ -696,17 +696,17 @@
             <a class="btn btn-ghost" href="#how">再看一遍原理</a>
           </div>
           <div class="release-line">
-            <span>Voxa-Setup-0.7.6.exe</span>
+            <span>Voxa-Setup-0.7.7.exe</span>
             <span>·</span>
-            <span>653 MB</span>
+            <span>652 MB</span>
             <span>·</span>
-            <span>SHA256 <code>20d5c2d4…1ba58d50</code></span>
+            <span>SHA256 <code>653802ec…bac73371</code></span>
           </div>
         </div>
 
         <div class="card steps reveal delay-1">
           <h3>三步开始</h3>
-          <div class="step-row"><span class="k">01</span><p>下载并运行 <b>Voxa-Setup-0.7.6.exe</b>。安装到当前用户目录，不需要管理员权限。</p></div>
+          <div class="step-row"><span class="k">01</span><p>下载并运行 <b>Voxa-Setup-0.7.7.exe</b>。安装到当前用户目录，不需要管理员权限。</p></div>
           <div class="step-row"><span class="k">02</span><p>安装器会自动处理旧版、写入开机自启动，并在托盘静默运行。</p></div>
           <div class="step-row"><span class="k">03</span><p>在任意输入框按 <b>Win+H</b> 说话；停下约 1.8 秒，文字自动上屏，浮窗保持打开。</p></div>
           <div class="note" style="background:rgba(30,200,216,.06); border-color:rgba(30,200,216,.16); color:#9adce2;">浮窗里的“设置”是快速设置；桌面 Voxa 图标 / 托盘左键打开详细设置。</div>

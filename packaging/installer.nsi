@@ -6,7 +6,7 @@
 
 !define APP_NAME "Voxa"
 !define APP_EXE "Voxa.exe"
-!define APP_VERSION "0.7.6"
+!define APP_VERSION "0.7.7"
 !define APP_PUBLISHER "Voxa"
 !define APP_ID "Voxa"
 !define SEC_CORE_ID 0
@@ -31,7 +31,7 @@ BrandingText "Voxa · 本地语音输入"
 Icon "app.ico"
 UninstallIcon "app.ico"
 
-VIProductVersion "0.7.6.0"
+VIProductVersion "0.7.7.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey "FileDescription" "Voxa 本地语音输入安装程序"

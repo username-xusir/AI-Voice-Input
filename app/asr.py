@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from ov_asr import OVPipeline, available as ov_available, has_speech
+from autogain import amplify_for_asr
 
 log = logging.getLogger("voxa.asr")
 
@@ -132,6 +133,7 @@ class ASREngine:
         self.ov_device = ov_device
         self.use_openvino = use_openvino
         self.auto_punctuation = True
+        self.auto_gain = True
         self._lock = threading.Lock()
 
         self.whisper = None
@@ -283,6 +285,9 @@ class ASREngine:
         audio = np.asarray(audio, dtype=np.float32)
         if len(audio) == 0:
             return ""
+        audio, gain_db = amplify_for_asr(audio, enabled=self.auto_gain)
+        if gain_db >= 0.5:
+            log.info("最终识别自动增益 +%.1f dB", gain_db)
         language = self._whisper_language()
         prompt = None
         duration = len(audio) / 16000
@@ -391,6 +396,9 @@ class ASREngine:
         max_samples = 60 * 16000
         if len(audio) > max_samples:
             audio = audio[-max_samples:]
+        audio, gain_db = amplify_for_asr(audio, enabled=self.auto_gain)
+        if gain_db >= 0.5:
+            log.info("预览自动增益 +%.1f dB", gain_db)
         language = self._whisper_language()
         prompt = None
         duration = len(audio) / 16000

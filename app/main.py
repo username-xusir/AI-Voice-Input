@@ -113,6 +113,7 @@ class VoxaApp(QObject):
         self.auto_stop_enabled = bool(config.get("auto_stop", True))
         self.auto_paste = bool(config.get("auto_paste", True))
         self.auto_punctuation = bool(config.get("auto_punctuation", True))
+        self.auto_gain = bool(config.get("auto_gain", True))
         self.model_tier = str(config.get("model_tier", "small")).lower()
         if self.model_tier not in ("tiny", "small", "large"):
             self.model_tier = "small"
@@ -131,6 +132,7 @@ class VoxaApp(QObject):
         self.settings.model_tier_selected.connect(self._on_model_tier_selected)
         self.settings.language_selected.connect(self._on_language_selected)
         self.settings.auto_punctuation_toggled.connect(self._on_auto_punctuation_toggled)
+        self.settings.auto_gain_toggled.connect(self._on_auto_gain_toggled)
         self.settings.auto_stop_toggled.connect(self._on_auto_stop_toggled)
         self.settings.silence_changed.connect(self._on_silence_changed)
         self.settings.device_selected.connect(self._on_device_selected)
@@ -169,6 +171,7 @@ class VoxaApp(QObject):
             self.model_tier,
             self.language,
             auto_punctuation=self.auto_punctuation,
+            auto_gain=self.auto_gain,
             theme=self.theme,
             auto_stop=self.auto_stop_enabled,
             silence_ms=int(self.config.get("auto_stop_silence_ms", 1800)),
@@ -262,6 +265,7 @@ class VoxaApp(QObject):
             use_openvino=bool(self.config.get("use_openvino", True)),
         )
         engine.auto_punctuation = self.auto_punctuation
+        engine.auto_gain = self.auto_gain
         return engine
 
     # ---- startup --------------------------------------------------------
@@ -459,10 +463,11 @@ class VoxaApp(QObject):
         QTimer.singleShot(80, self._restore_target_focus)
 
     def _update_auto_stop(self) -> None:
-        level = float(self.recorder.level)
         now = time.monotonic()
-        threshold = float(self.config.get("auto_speech_level", 0.03))
-        if level >= threshold:
+        # The recorder compares the live level against the adaptive room
+        # noise floor, so quiet voices trigger auto-stop and steady noise
+        # does not.
+        if self.recorder.speaking:
             if not self._auto_voice_ticks:
                 self._auto_voice_started = now
             self._auto_voice_ticks += 1
@@ -795,6 +800,7 @@ class VoxaApp(QObject):
             self.model_tier,
             self.language,
             auto_punctuation=self.auto_punctuation,
+            auto_gain=self.auto_gain,
             theme=self.theme,
             auto_stop=self.auto_stop_enabled,
             silence_ms=int(self.config.get("auto_stop_silence_ms", 1800)),
@@ -945,6 +951,13 @@ class VoxaApp(QObject):
         save_config(self.config)
         log.info("自动标点: %s", enabled)
 
+    def _on_auto_gain_toggled(self, enabled: bool) -> None:
+        self.auto_gain = enabled
+        self.config["auto_gain"] = enabled
+        self.engine.auto_gain = enabled
+        save_config(self.config)
+        log.info("自动放大音量: %s", enabled)
+
     def _on_auto_stop_toggled(self, enabled: bool) -> None:
         self.auto_stop_enabled = enabled
         self.config["auto_stop"] = enabled
@@ -984,6 +997,7 @@ class VoxaApp(QObject):
                 self.model_tier,
                 self.language,
                 auto_punctuation=self.auto_punctuation,
+                auto_gain=self.auto_gain,
                 theme=self.theme,
                 auto_stop=self.auto_stop_enabled,
                 silence_ms=int(self.config.get("auto_stop_silence_ms", 1800)),
@@ -1062,6 +1076,7 @@ class VoxaApp(QObject):
             self.model_tier,
             self.language,
             auto_punctuation=self.auto_punctuation,
+            auto_gain=self.auto_gain,
             theme=self.theme,
             auto_stop=self.auto_stop_enabled,
             silence_ms=int(self.config.get("auto_stop_silence_ms", 1800)),
